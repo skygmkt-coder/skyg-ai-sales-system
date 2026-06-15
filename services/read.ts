@@ -79,6 +79,7 @@ export async function getThreadMessages(threadId: string) {
     .from("inbox_mensajes_thread")
     .select("*")
     .eq("thread_id", threadId)
+    .order("created_at", { ascending: true })
     .limit(100);
 
   return {

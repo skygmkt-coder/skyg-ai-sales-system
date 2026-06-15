@@ -28,7 +28,7 @@ export function InboxView({
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-semibold">
-                    {String(thread.nombre_contacto ?? thread.titulo ?? `Thread ${id}`)}
+                    {String(thread.nombre_completo ?? thread.nombre_contacto ?? thread.titulo ?? `Thread ${id}`)}
                   </h3>
                   <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
                     {String(thread.estado ?? "abierto")}
@@ -36,6 +36,7 @@ export function InboxView({
                 </div>
                 <p className="mt-2 text-sm text-[var(--muted)]">
                   {String(thread.ultimo_mensaje ?? thread.canal ?? "Sin ultimo mensaje")}
+                  {thread.responsable ? ` · ${String(thread.responsable)}` : ""}
                 </p>
               </Link>
             );

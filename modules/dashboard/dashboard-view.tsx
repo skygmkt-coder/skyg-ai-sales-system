@@ -1,13 +1,13 @@
 import { Notice } from "@/components/notice";
 import type { DashboardResumen } from "@/types/database";
 
-const metrics: Array<{ key: keyof DashboardResumen; label: string }> = [
-  { key: "total_prospectos", label: "Prospectos" },
-  { key: "prospectos_calificados", label: "Prospectos calificados" },
-  { key: "leads_abiertos", label: "Leads abiertos" },
-  { key: "conversaciones_pendientes", label: "Conversaciones pendientes" },
-  { key: "agendamientos_hoy", label: "Agendamientos hoy" },
-  { key: "conversion_rate", label: "Conversion" },
+const metrics: Array<{ keys: Array<keyof DashboardResumen>; label: string }> = [
+  { keys: ["total_leads", "total_prospectos"], label: "Leads" },
+  { keys: ["leads_calientes", "prospectos_calificados"], label: "Prospectos calificados" },
+  { keys: ["escalamientos_pendientes", "leads_abiertos"], label: "Escalamientos pendientes" },
+  { keys: ["total_threads", "conversaciones_pendientes"], label: "Threads de inbox" },
+  { keys: ["mensajes_no_leidos"], label: "Mensajes no leidos" },
+  { keys: ["notificaciones_no_leidas"], label: "Notificaciones no leidas" },
 ];
 
 export function DashboardView({
@@ -23,12 +23,12 @@ export function DashboardView({
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {metrics.map((metric) => (
           <article
-            key={String(metric.key)}
+            key={metric.label}
             className="rounded-md border border-[var(--line)] bg-white p-5"
           >
             <p className="text-sm font-medium text-[var(--muted)]">{metric.label}</p>
             <p className="mt-3 text-3xl font-semibold">
-              {String(summary?.[metric.key] ?? 0)}
+              {String(metric.keys.map((key) => summary?.[key]).find((value) => value !== undefined) ?? 0)}
             </p>
           </article>
         ))}

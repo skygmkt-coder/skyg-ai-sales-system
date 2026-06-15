@@ -3,11 +3,11 @@ import { Notice } from "@/components/notice";
 import type { TableRow } from "@/types/database";
 
 const columns = [
-  "nombre",
-  "empresa",
+  { key: "nombre_completo", label: "Nombre", fallbackKeys: ["nombre"] },
+  { key: "negocio", label: "Negocio", fallbackKeys: ["empresa"] },
   "estado",
-  "calificacion",
-  "responsable_id",
+  { key: "calificacion", label: "Calificacion", fallbackKeys: ["score_ai"] },
+  { key: "responsable", label: "Responsable", fallbackKeys: ["responsable_id"] },
   "created_at",
 ];
 

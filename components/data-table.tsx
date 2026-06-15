@@ -1,5 +1,13 @@
 import type { TableRow } from "@/types/database";
 
+export type DataColumn =
+  | string
+  | {
+      key: string;
+      label: string;
+      fallbackKeys?: string[];
+    };
+
 function formatValue(value: unknown) {
   if (value === null || value === undefined || value === "") {
     return "-";
@@ -12,13 +20,28 @@ function formatValue(value: unknown) {
   return String(value);
 }
 
+function getColumnKey(column: DataColumn) {
+  return typeof column === "string" ? column : column.key;
+}
+
+function getColumnLabel(column: DataColumn) {
+  return typeof column === "string" ? column.replaceAll("_", " ") : column.label;
+}
+
+function getColumnValue(row: TableRow, column: DataColumn) {
+  const keys = typeof column === "string" ? [column] : [column.key, ...(column.fallbackKeys ?? [])];
+  const key = keys.find((candidate) => row[candidate] !== undefined && row[candidate] !== null);
+
+  return key ? row[key] : undefined;
+}
+
 export function DataTable({
   rows,
   columns,
   emptyLabel,
 }: {
   rows: TableRow[];
-  columns: string[];
+  columns: DataColumn[];
   emptyLabel: string;
 }) {
   if (rows.length === 0) {
@@ -37,10 +60,10 @@ export function DataTable({
             <tr>
               {columns.map((column) => (
                 <th
-                  key={column}
+                  key={getColumnKey(column)}
                   className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
                 >
-                  {column.replaceAll("_", " ")}
+                  {getColumnLabel(column)}
                 </th>
               ))}
             </tr>
@@ -49,8 +72,8 @@ export function DataTable({
             {rows.map((row, index) => (
               <tr key={String(row.id ?? index)}>
                 {columns.map((column) => (
-                  <td key={column} className="max-w-xs px-4 py-3 text-slate-700">
-                    <span className="line-clamp-2">{formatValue(row[column])}</span>
+                  <td key={getColumnKey(column)} className="max-w-xs px-4 py-3 text-slate-700">
+                    <span className="line-clamp-2">{formatValue(getColumnValue(row, column))}</span>
                   </td>
                 ))}
               </tr>

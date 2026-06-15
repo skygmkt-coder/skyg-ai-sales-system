@@ -14,7 +14,13 @@ export function NotificationsList({
       <Notice message={error} />
       <DataTable
         rows={rows}
-        columns={["titulo", "mensaje", "tipo", "leida", "created_at"]}
+        columns={[
+          { key: "titulo", label: "Titulo", fallbackKeys: ["asunto"] },
+          "mensaje",
+          "tipo",
+          { key: "leida", label: "Leida", fallbackKeys: ["leido"] },
+          "created_at",
+        ]}
         emptyLabel="No hay notificaciones."
       />
     </>

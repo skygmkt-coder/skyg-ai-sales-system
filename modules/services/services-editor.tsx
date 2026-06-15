@@ -26,7 +26,13 @@ export function ServicesEditor({
       />
       <DataTable
         rows={rows}
-        columns={["nombre", "categoria", "descripcion", "precio_referencia", "created_at"]}
+        columns={[
+          { key: "nombre", label: "Nombre", fallbackKeys: ["titulo"] },
+          "categoria",
+          "descripcion",
+          { key: "precio_referencia", label: "Precio de referencia", fallbackKeys: ["precio"] },
+          "created_at",
+        ]}
         emptyLabel="No hay servicios configurados."
       />
     </div>

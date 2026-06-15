@@ -1,19 +1,27 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import type { Database } from "@/types/database";
 
-let browserClient: SupabaseClient<Database> | null = null;
+let supabaseClient: SupabaseClient<Database> | null = null;
 
 export function getSupabaseClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const config = getSupabaseConfig();
 
-  if (!url || !anonKey) {
+  if (!config) {
     return null;
   }
 
-  if (!browserClient) {
-    browserClient = createClient<Database>(url, anonKey);
+  if (!supabaseClient) {
+    supabaseClient = createClient<Database>(config.url, config.anonKey, {
+      global: {
+        fetch: (input, init) =>
+          fetch(input, {
+            ...init,
+            cache: "no-store",
+          }),
+      },
+    });
   }
 
-  return browserClient;
+  return supabaseClient;
 }
