@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SKYG AI Sales System
 
-## Getting Started
+Modular Next.js App Router application for an AI Sales System connected to Supabase.
 
-First, run the development server:
+The system is designed to run standalone first and later connect with SKYG OS, SKYG Academy, SIRF, RenaSer, or future client systems.
+
+## Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Supabase client
+- Modular architecture
+- Vercel-ready
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create `.env.local` from `.env.example`:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Run the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Required public environment variables:
 
-## Learn More
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-To learn more about Next.js, take a look at the following resources:
+Do not hardcode service role keys. This frontend does not use `rls_auto_enable`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `/app` routes and pages
+- `/components` shared UI
+- `/lib/supabase` Supabase client
+- `/modules` business modules
+- `/services` data access and server actions
+- `/types` database types
+- `/integrations` future n8n, WhatsApp, Google Calendar, and SKYG OS connectors
 
-## Deploy on Vercel
+## Business Rules
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- AI is SDR, not closer.
+- AI can prospect, qualify, educate, follow up, and attempt scheduling.
+- Human approval is required for negotiation, quote, and closing.
+- Use "Prospecto calificado" instead of "lead caliente".
+- AI prospector must not contact prospects without admin approval.
+- Knowledge comes from manual config first, then connected sources if enabled.
+- Connected sources: landing, store, booking, academy, documents.
+- Everything must be editable from frontend.
+- The system must remain modular and reusable across clients.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## TODO
+
+- n8n workflows
+- WhatsApp Cloud API
+- Google Calendar
+- Security Hardening V1
+- PDF quote generator
