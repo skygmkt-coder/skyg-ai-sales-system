@@ -87,3 +87,23 @@ export async function getThreadMessages(threadId: string) {
     error: error?.message ?? null,
   };
 }
+
+export async function getActiveAgentProfile() {
+  const supabase = getSupabaseClient();
+
+  if (!supabase) {
+    return { data: null, error: "Missing Supabase environment variables." };
+  }
+
+  const { data, error } = await supabase
+    .from("ai_agent_profiles")
+    .select("*")
+    .eq("activo", true)
+    .limit(1)
+    .maybeSingle();
+
+  return {
+    data: data as TableRow | null,
+    error: error?.message ?? null,
+  };
+}

@@ -27,7 +27,8 @@ export function ThreadDetail({
               className="rounded-md border border-[var(--line)] bg-white p-4"
             >
               <div className="flex flex-wrap justify-between gap-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <span>{String(message.remitente_tipo ?? message.autor ?? "mensaje")}</span>
+                <span>Emisor: {String(message.emisor ?? message.remitente_tipo ?? message.autor ?? "mensaje")}</span>
+                <span>Canal: {String(message.canal ?? "-")}</span>
                 <span>{String(message.created_at ?? "")}</span>
               </div>
               <p className="mt-3 text-sm leading-6 text-slate-800">

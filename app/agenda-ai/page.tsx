@@ -17,8 +17,17 @@ export default async function AgendaAiPage() {
       <Notice message={error} />
       <DataTable
         rows={data}
-        columns={["prospecto_id", "lead_id", "fecha", "estado", "created_at"]}
-        emptyLabel="No hay agendamientos."
+        columns={[
+          "lead_id",
+          "responsable_id",
+          "agent_id",
+          "fecha_sugerida",
+          "fecha_confirmada",
+          "canal",
+          "estatus",
+          "notas",
+        ]}
+        emptyLabel="No hay agendamientos visibles para la llave anon actual."
       />
     </AppShell>
   );

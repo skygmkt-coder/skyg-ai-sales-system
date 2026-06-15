@@ -3,12 +3,15 @@ import { Notice } from "@/components/notice";
 import type { TableRow } from "@/types/database";
 
 const columns = [
-  { key: "nombre_completo", label: "Nombre", fallbackKeys: ["nombre"] },
-  { key: "negocio", label: "Negocio", fallbackKeys: ["empresa"] },
-  "estado",
-  { key: "calificacion", label: "Calificacion", fallbackKeys: ["score_ai"] },
-  { key: "responsable", label: "Responsable", fallbackKeys: ["responsable_id"] },
-  "created_at",
+  "nombre_completo",
+  "negocio",
+  "temperatura_lead",
+  "ai_lead_score",
+  "ai_interes_detectado",
+  "ai_requiere_humano",
+  "estatus_lead",
+  "pipeline_stage",
+  "responsable_id",
 ];
 
 export function LeadsTable({
@@ -21,7 +24,11 @@ export function LeadsTable({
   return (
     <>
       <Notice message={error} />
-      <DataTable rows={rows} columns={columns} emptyLabel="No hay leads registrados." />
+      <DataTable
+        rows={rows}
+        columns={columns}
+        emptyLabel="No hay leads visibles para la llave anon actual."
+      />
     </>
   );
 }

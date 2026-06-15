@@ -1,10 +1,10 @@
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/page-header";
 import { AgentProfileEditor } from "@/modules/agent/agent-profile-editor";
-import { listTable } from "@/services/read";
+import { getActiveAgentProfile } from "@/services/read";
 
 export default async function AgenteIaPage() {
-  const { data, error } = await listTable("ai_agent_profiles", 1);
+  const { data, error } = await getActiveAgentProfile();
 
   return (
     <AppShell>
@@ -13,7 +13,7 @@ export default async function AgenteIaPage() {
         title="Agente IA"
         description="Define el perfil SDR, tono, objetivo e instrucciones. La base de conocimiento manual tiene prioridad sobre fuentes conectadas."
       />
-      <AgentProfileEditor rows={data} error={error} />
+      <AgentProfileEditor row={data} error={error} />
     </AppShell>
   );
 }
