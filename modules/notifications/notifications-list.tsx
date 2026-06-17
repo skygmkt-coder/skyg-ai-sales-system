@@ -1,5 +1,10 @@
+"use client";
+
+import { useActionState } from "react";
+import { ActionMessage, SubmitButton } from "@/components/action-feedback";
 import { Notice } from "@/components/notice";
 import { markNotificationRead } from "@/services/actions";
+import { initialActionState } from "@/types/actions";
 import type { TableRow } from "@/types/database";
 
 const columns = ["titulo", "mensaje", "tipo", "canal", "leida", "enviada"];
@@ -14,6 +19,18 @@ function formatValue(value: unknown) {
   }
 
   return String(value);
+}
+
+function MarkReadForm({ id }: { id: string }) {
+  const [state, formAction] = useActionState(markNotificationRead, initialActionState);
+
+  return (
+    <form action={formAction} className="grid gap-2">
+      <input name="id" type="hidden" value={id} />
+      <SubmitButton pendingLabel="Marcando...">Marcar leida</SubmitButton>
+      <ActionMessage state={state} />
+    </form>
+  );
 }
 
 export function NotificationsList({
@@ -59,12 +76,7 @@ export function NotificationsList({
                     ))}
                     <td className="px-4 py-3">
                       {row.id && row.leida !== true ? (
-                        <form action={markNotificationRead}>
-                          <input name="id" type="hidden" value={String(row.id)} />
-                          <button className="rounded-md bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white">
-                            Marcar leida
-                          </button>
-                        </form>
+                        <MarkReadForm id={String(row.id)} />
                       ) : (
                         <span className="text-xs text-[var(--muted)]">Sin accion</span>
                       )}

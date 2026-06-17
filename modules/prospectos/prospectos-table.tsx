@@ -1,5 +1,10 @@
+"use client";
+
+import { useActionState } from "react";
+import { ActionMessage, SubmitButton } from "@/components/action-feedback";
 import { Notice } from "@/components/notice";
 import { approveProspecto } from "@/services/actions";
+import { initialActionState } from "@/types/actions";
 import type { TableRow } from "@/types/database";
 
 const columns = [
@@ -23,6 +28,18 @@ function formatValue(value: unknown) {
   }
 
   return String(value);
+}
+
+function ApproveForm({ id }: { id: string }) {
+  const [state, formAction] = useActionState(approveProspecto, initialActionState);
+
+  return (
+    <form action={formAction} className="grid gap-2">
+      <input name="id" type="hidden" value={id} />
+      <SubmitButton pendingLabel="Aprobando...">Aprobar</SubmitButton>
+      <ActionMessage state={state} />
+    </form>
+  );
 }
 
 export function ProspectosTable({
@@ -68,12 +85,7 @@ export function ProspectosTable({
                     ))}
                     <td className="px-4 py-3">
                       {row.id ? (
-                        <form action={approveProspecto}>
-                          <input name="id" type="hidden" value={String(row.id)} />
-                          <button className="rounded-md bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-white">
-                            Aprobar
-                          </button>
-                        </form>
+                        <ApproveForm id={String(row.id)} />
                       ) : (
                         <span className="text-xs text-[var(--muted)]">Sin ID</span>
                       )}

@@ -11,7 +11,7 @@ const columns = [
   "ai_requiere_humano",
   "estatus_lead",
   "pipeline_stage",
-  "responsable_id",
+  { key: "responsable", label: "Responsable" },
 ];
 
 export function LeadsTable({

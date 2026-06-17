@@ -1,5 +1,10 @@
+"use client";
+
+import { useActionState } from "react";
+import { ActionMessage, SubmitButton } from "@/components/action-feedback";
 import { Notice } from "@/components/notice";
 import { saveAgentProfile } from "@/services/actions";
+import { initialActionState } from "@/types/actions";
 import type { TableRow } from "@/types/database";
 
 function value(row: TableRow | null, key: string) {
@@ -27,6 +32,8 @@ export function AgentProfileEditor({
   row: TableRow | null;
   error: string | null;
 }) {
+  const [state, formAction] = useActionState(saveAgentProfile, initialActionState);
+
   return (
     <>
       <Notice message={error} />
@@ -35,7 +42,7 @@ export function AgentProfileEditor({
           No hay perfil activo visible para la llave anon actual.
         </div>
       ) : (
-        <form action={saveAgentProfile} className="rounded-md border border-[var(--line)] bg-white p-5">
+        <form action={formAction} className="rounded-md border border-[var(--line)] bg-white p-5">
           <input name="id" type="hidden" value={String(row.id)} />
           <h3 className="text-lg font-semibold">Perfil activo del agente IA</h3>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -70,9 +77,10 @@ export function AgentProfileEditor({
               </label>
             ))}
           </div>
-          <button className="mt-5 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white">
-            Guardar agente
-          </button>
+          <div className="mt-5 grid gap-3">
+            <SubmitButton>Guardar agente</SubmitButton>
+            <ActionMessage state={state} />
+          </div>
         </form>
       )}
     </>

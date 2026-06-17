@@ -1,5 +1,10 @@
+"use client";
+
+import { useActionState } from "react";
+import { ActionMessage, SubmitButton } from "@/components/action-feedback";
 import { Notice } from "@/components/notice";
 import { saveFaq, toggleFaqActive } from "@/services/actions";
+import { initialActionState } from "@/types/actions";
 import type { TableRow } from "@/types/database";
 
 function value(row: TableRow | undefined, key: string) {
@@ -11,8 +16,10 @@ function isActive(row: TableRow) {
 }
 
 function FaqForm({ row }: { row?: TableRow }) {
+  const [state, formAction] = useActionState(saveFaq, initialActionState);
+
   return (
-    <form action={saveFaq} className="rounded-md border border-[var(--line)] bg-white p-5">
+    <form action={formAction} className="rounded-md border border-[var(--line)] bg-white p-5">
       <h3 className="text-lg font-semibold">{row?.id ? "Editar FAQ" : "Nueva FAQ"}</h3>
       {row?.id ? <input name="id" type="hidden" value={String(row.id)} /> : null}
       <div className="mt-4 grid gap-4">
@@ -34,9 +41,25 @@ function FaqForm({ row }: { row?: TableRow }) {
           Activo
         </label>
       </div>
-      <button className="mt-5 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white">
-        Guardar FAQ
-      </button>
+      <div className="mt-5 grid gap-3">
+        <SubmitButton>Guardar FAQ</SubmitButton>
+        <ActionMessage state={state} />
+      </div>
+    </form>
+  );
+}
+
+function ToggleFaqForm({ row }: { row: TableRow }) {
+  const [state, formAction] = useActionState(toggleFaqActive, initialActionState);
+
+  return (
+    <form action={formAction} className="grid gap-2">
+      <input name="id" type="hidden" value={String(row.id)} />
+      <input name="activo" type="hidden" value={isActive(row) ? "false" : "true"} />
+      <SubmitButton variant="secondary" pendingLabel="Actualizando...">
+        {isActive(row) ? "Desactivar" : "Activar"}
+      </SubmitButton>
+      <ActionMessage state={state} />
     </form>
   );
 }
@@ -66,13 +89,7 @@ export function FaqsEditor({
                   <p className="mt-1 text-sm text-[var(--muted)]">{value(row, "categoria") || "Sin categoria"}</p>
                 </div>
                 {row.id ? (
-                  <form action={toggleFaqActive}>
-                    <input name="id" type="hidden" value={String(row.id)} />
-                    <input name="activo" type="hidden" value={isActive(row) ? "false" : "true"} />
-                    <button className="rounded-md border border-[var(--line)] px-3 py-2 text-xs font-semibold">
-                      {isActive(row) ? "Desactivar" : "Activar"}
-                    </button>
-                  </form>
+                  <ToggleFaqForm row={row} />
                 ) : null}
               </div>
               <p className="text-sm leading-6 text-slate-700">{value(row, "respuesta") || "Sin respuesta"}</p>
