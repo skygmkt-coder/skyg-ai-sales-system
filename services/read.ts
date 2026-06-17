@@ -107,3 +107,57 @@ export async function getActiveAgentProfile() {
     error: error?.message ?? null,
   };
 }
+
+export async function getLeadsWithResponsable() {
+  const [leadsResult, usersResult] = await Promise.all([
+    listTable("leads"),
+    listTable("usuarios_equipo", 200),
+  ]);
+
+  const users = new Map(
+    usersResult.data.map((user) => [
+      String(user.id),
+      String(user.nombre_completo ?? user.nombre ?? user.email ?? user.id ?? ""),
+    ]),
+  );
+
+  return {
+    data: leadsResult.data.map((lead) => ({
+      ...lead,
+      responsable: users.get(String(lead.responsable_id)) ?? lead.responsable_id ?? "-",
+    })),
+    error: leadsResult.error ?? usersResult.error,
+  };
+}
+
+export async function getAgendaEvents() {
+  const [agendaResult, leadsResult, usersResult] = await Promise.all([
+    listTable("agendamientos_ai"),
+    listTable("leads", 200),
+    listTable("usuarios_equipo", 200),
+  ]);
+
+  const leads = new Map(
+    leadsResult.data.map((lead) => [
+      String(lead.id),
+      String(lead.nombre_completo ?? lead.negocio ?? lead.id ?? ""),
+    ]),
+  );
+  const users = new Map(
+    usersResult.data.map((user) => [
+      String(user.id),
+      String(user.nombre_completo ?? user.nombre ?? user.email ?? user.id ?? ""),
+    ]),
+  );
+
+  return {
+    data: agendaResult.data.map((event) => ({
+      ...event,
+      lead_nombre: leads.get(String(event.lead_id)) ?? event.lead_id ?? "-",
+      responsable: users.get(String(event.responsable_id)) ?? event.responsable_id ?? "-",
+      calendar_scope: "admin_all",
+      google_calendar_sync_ready: false,
+    })),
+    error: agendaResult.error ?? leadsResult.error ?? usersResult.error,
+  };
+}

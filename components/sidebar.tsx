@@ -9,7 +9,6 @@ const navItems = [
   { href: "/servicios", label: "Servicios" },
   { href: "/faqs", label: "FAQs" },
   { href: "/agenda-ai", label: "Agenda AI" },
-  { href: "/notificaciones", label: "Notificaciones" },
   { href: "/configuracion", label: "Configuracion" },
 ];
 

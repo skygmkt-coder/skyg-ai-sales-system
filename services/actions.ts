@@ -2,12 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import type { ActionState } from "@/types/actions";
 import type { TableName, TableRow } from "@/types/database";
 
 type MutationResponse = Promise<{ error: { message: string } | null }>;
 type MutableQuery = {
   update: (row: TableRow) => { eq: (column: string, value: string) => MutationResponse };
   insert: (row: TableRow) => MutationResponse;
+};
+type SelectableQuery = {
+  select: (columns: string) => {
+    eq: (column: string, value: string) => {
+      maybeSingle: () => Promise<{ data: TableRow | null; error: { message: string } | null }>;
+    };
+  };
 };
 type FieldType = "string" | "number" | "boolean";
 type FieldTypes = Record<string, FieldType>;
@@ -65,7 +73,9 @@ function formDataToTypedRow(formData: FormData, fields: FieldTypes) {
   const row: TableRow = {};
 
   for (const [name, type] of Object.entries(fields)) {
-    const parsed = parseFieldValue(type, formData.get(name));
+    const values = formData.getAll(name);
+    const value = values.length > 0 ? values[values.length - 1] : null;
+    const parsed = parseFieldValue(type, value);
 
     if (parsed !== undefined) {
       row[name] = parsed;
@@ -114,6 +124,22 @@ async function mutateTable(
   revalidatePath(path);
 }
 
+async function actionResult(
+  successMessage: string,
+  operation: () => Promise<void>,
+): Promise<ActionState> {
+  try {
+    await operation();
+
+    return { status: "success", message: successMessage };
+  } catch (error) {
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "No se pudo completar la accion.",
+    };
+  }
+}
+
 export async function upsertTableRow(
   table: TableName,
   path: string,
@@ -125,94 +151,173 @@ export async function upsertTableRow(
   await mutateTable(table, path, row, id);
 }
 
-export async function approveProspecto(formData: FormData) {
+export async function approveProspecto(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const id = formData.get("id")?.toString();
 
   if (!id) {
-    throw new Error("Missing prospect id.");
+    return { status: "error", message: "Falta el ID del prospecto." };
   }
 
-  await mutateTable(
-    "prospectos_ai",
-    "/prospectos-ai",
-    {
-      aprobado: true,
-      estatus: "aprobado",
-      resultado_contacto: "sin_contactar",
+  return actionResult("Prospecto aprobado y lead sincronizado.", async () => {
+    const supabase = getSupabaseClient();
+
+    if (!supabase) {
+      throw new Error("Missing Supabase environment variables.");
+    }
+
+    const prospectQuery = supabase.from("prospectos_ai") as unknown as SelectableQuery;
+    const { data: prospect, error: prospectError } = await prospectQuery
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (prospectError) {
+      throw new Error(prospectError.message);
+    }
+
+    await mutateTable(
+      "prospectos_ai",
+      "/prospectos-ai",
+      {
+        aprobado: true,
+        estatus: "aprobado",
+        resultado_contacto: "sin_contactar",
+        convertido_a_lead: true,
+      },
+      id,
+    );
+
+    if (prospect) {
+      const leadPayload = {
+        nombre_completo: String(prospect.nombre_contacto ?? prospect.nombre_empresa ?? ""),
+        negocio: String(prospect.nombre_empresa ?? ""),
+        temperatura_lead: "Prospecto calificado",
+        ai_lead_score: typeof prospect.score_prospeccion === "number" ? prospect.score_prospeccion : undefined,
+        ai_interes_detectado: String(prospect.motivo_oportunidad ?? ""),
+        ai_requiere_humano: true,
+        estatus_lead: "prospecto_calificado",
+        pipeline_stage: "prospecto_calificado",
+      };
+
+      await mutateTable("leads", "/leads", {
+        ...leadPayload,
+      }, prospect.lead_id ? String(prospect.lead_id) : null);
+    }
+
+    revalidatePath("/prospectos-ai");
+    revalidatePath("/leads");
+    revalidatePath("/dashboard");
+  });
+}
+
+export async function saveService(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return actionResult(
+    formData.get("id") ? "Servicio actualizado." : "Servicio creado.",
+    async () => {
+      await mutateTable(
+        "servicios_empresa",
+        "/servicios",
+        formDataToTypedRow(formData, serviceFields),
+        formData.get("id")?.toString(),
+      );
     },
-    id,
   );
 }
 
-export async function saveService(formData: FormData) {
-  await mutateTable(
-    "servicios_empresa",
-    "/servicios",
-    formDataToTypedRow(formData, serviceFields),
-    formData.get("id")?.toString(),
-  );
-}
-
-export async function toggleServiceActive(formData: FormData) {
+export async function toggleServiceActive(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const id = formData.get("id")?.toString();
 
   if (!id) {
-    throw new Error("Missing service id.");
+    return { status: "error", message: "Falta el ID del servicio." };
   }
 
-  await mutateTable(
-    "servicios_empresa",
-    "/servicios",
-    { activo: formData.get("activo")?.toString() === "true" },
-    id,
+  return actionResult("Estado del servicio actualizado.", async () => {
+    await mutateTable(
+      "servicios_empresa",
+      "/servicios",
+      { activo: formData.get("activo")?.toString() === "true" },
+      id,
+    );
+  });
+}
+
+export async function saveFaq(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return actionResult(
+    formData.get("id") ? "FAQ actualizada." : "FAQ creada.",
+    async () => {
+      await mutateTable(
+        "faqs_empresa",
+        "/faqs",
+        formDataToTypedRow(formData, faqFields),
+        formData.get("id")?.toString(),
+      );
+    },
   );
 }
 
-export async function saveFaq(formData: FormData) {
-  await mutateTable(
-    "faqs_empresa",
-    "/faqs",
-    formDataToTypedRow(formData, faqFields),
-    formData.get("id")?.toString(),
-  );
-}
-
-export async function toggleFaqActive(formData: FormData) {
+export async function toggleFaqActive(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const id = formData.get("id")?.toString();
 
   if (!id) {
-    throw new Error("Missing FAQ id.");
+    return { status: "error", message: "Falta el ID de la FAQ." };
   }
 
-  await mutateTable(
-    "faqs_empresa",
-    "/faqs",
-    { activo: formData.get("activo")?.toString() === "true" },
-    id,
-  );
+  return actionResult("Estado de la FAQ actualizado.", async () => {
+    await mutateTable(
+      "faqs_empresa",
+      "/faqs",
+      { activo: formData.get("activo")?.toString() === "true" },
+      id,
+    );
+  });
 }
 
-export async function saveAgentProfile(formData: FormData) {
+export async function saveAgentProfile(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const id = formData.get("id")?.toString();
 
   if (!id) {
-    throw new Error("Missing agent profile id.");
+    return { status: "error", message: "Falta el ID del agente." };
   }
 
-  await mutateTable(
-    "ai_agent_profiles",
-    "/agente-ia",
-    formDataToTypedRow(formData, agentProfileFields),
-    id,
-  );
+  return actionResult("Agente actualizado.", async () => {
+    await mutateTable(
+      "ai_agent_profiles",
+      "/agente-ia",
+      formDataToTypedRow(formData, agentProfileFields),
+      id,
+    );
+  });
 }
 
-export async function markNotificationRead(formData: FormData) {
+export async function markNotificationRead(
+  _previousState: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
   const id = formData.get("id")?.toString();
 
   if (!id) {
-    throw new Error("Missing notification id.");
+    return { status: "error", message: "Falta el ID de la notificacion." };
   }
 
-  await mutateTable("notificaciones", "/notificaciones", { leida: true }, id);
+  return actionResult("Notificacion marcada como leida.", async () => {
+    await mutateTable("notificaciones", "/notificaciones", { leida: true }, id);
+  });
 }
